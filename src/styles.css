@@ -582,6 +582,16 @@ tbody tr.fila-atrasada:hover { background: rgba(239, 68, 68, 0.14); }
 .cliente-oc-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; margin-bottom: 10px; }
 @media (max-width: 680px) { .cliente-oc-row { grid-template-columns: 1fr; } }
 
+/* Pendientes / Notas */
+.nav-icon-pend { color: #fbbf24; }
+.nav a.active .nav-icon-pend { color: #fbbf24; }
+.nota-card { padding: 14px 16px; }
+.nota-card .nota-texto { font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.nota-card.hecho { opacity: .6; }
+.nota-card.hecho .nota-texto { text-decoration: line-through; color: var(--muted); }
+.nota-check { background: none; border: none; cursor: pointer; padding: 0; display: grid; place-items: center; margin-top: 1px; flex-shrink: 0; }
+.nota-nueva .field textarea { min-height: 70px; }
+
 /* Barra de progreso por CROL */
 .prog { display: flex; flex-direction: column; gap: 4px; min-width: 110px; }
 .prog-track { position: relative; height: 8px; border-radius: 20px; background: rgba(100, 116, 139, 0.18); overflow: hidden; }

@@ -30,3 +30,8 @@ export const ROL_LABEL = {
   admin: "Administrador",
   lector: "Solo lectura",
 };
+
+const _norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+// Usuarios que ven y gestionan el apartado de Pendientes (notas).
+export const USUARIOS_PENDIENTES = ["carlos beltran", "ana garcia", "karla arriaga"];
+export const puedeVerPendientes = (nombre) => USUARIOS_PENDIENTES.includes(_norm(nombre));

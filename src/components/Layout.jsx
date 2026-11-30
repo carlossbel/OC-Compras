@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { useAuth } from "../context/AuthContext";
-import { ROL_LABEL } from "../constants/usuarios";
+import { ROL_LABEL, puedeVerPendientes } from "../constants/usuarios";
 import Icon from "./Icon";
 
 const link = ({ isActive }) => (isActive ? "active" : "");
@@ -43,6 +43,11 @@ export default function Layout({ children }) {
           <NavLink to="/reportes" className={link}>
             <Icon name="chart" className="nav-icon" /> Reportes
           </NavLink>
+          {puedeVerPendientes(user?.nombre) && (
+            <NavLink to="/pendientes-notas" className={link}>
+              <Icon name="notebook" className="nav-icon nav-icon-pend" /> Pendientes
+            </NavLink>
+          )}
 
           <div className="nav-section">Histórico</div>
           <NavLink to="/pendientes" className={link}>

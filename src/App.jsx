@@ -11,7 +11,9 @@ import Cerradas from "./pages/Cerradas";
 import Buscador from "./pages/Buscador";
 import Reportes from "./pages/Reportes";
 import Clientes from "./pages/Clientes";
+import Notas from "./pages/Notas";
 import Ayuda from "./pages/Ayuda";
+import { puedeVerPendientes } from "./constants/usuarios";
 
 export default function App() {
   const { user, esAdmin } = useAuth();
@@ -38,6 +40,7 @@ export default function App() {
           <Route path="/cerradas" element={<Cerradas />} />
           <Route path="/reportes" element={<Reportes />} />
           <Route path="/clientes" element={<Clientes />} />
+          <Route path="/pendientes-notas" element={puedeVerPendientes(user?.nombre) ? <Notas /> : <Navigate to="/" replace />} />
           <Route path="/buscador" element={<Buscador />} />
           <Route path="/ayuda" element={<Ayuda />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -120,3 +120,35 @@ export async function editarCliente(id, nombre) {
 export async function eliminarCliente(id) {
   return deleteDoc(doc(db, COL_CLI, id));
 }
+
+// ---- Pendientes / Notas (solo Karla, Ana, Carlos) ----
+const COL_NOTAS = "notas";
+
+export function suscribirNotas(callback) {
+  const q = query(collection(db, COL_NOTAS), orderBy("creadoEn", "desc"));
+  return onSnapshot(
+    q,
+    (snap) => callback(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    (err) => { console.error("Error al leer notas:", err); callback([]); }
+  );
+}
+
+export async function crearNota(data) {
+  return addDoc(collection(db, COL_NOTAS), {
+    texto: (data.texto || "").trim(),
+    urgencia: data.urgencia || "media",
+    referencia: (data.referencia || "").trim(),
+    autor: data.autor || "",
+    hecho: false,
+    creadoEn: serverTimestamp(),
+    actualizadoEn: serverTimestamp(),
+  });
+}
+
+export async function actualizarNota(id, data) {
+  return updateDoc(doc(db, COL_NOTAS, id), { ...data, actualizadoEn: serverTimestamp() });
+}
+
+export async function eliminarNota(id) {
+  return deleteDoc(doc(db, COL_NOTAS, id));
+}

@@ -94,6 +94,7 @@ const PATHS = {
     </>
   ),
   check: <polyline points="20 6 9 17 4 12" />,
+  circle: <circle cx="12" cy="12" r="9" />,
   copy: (
     <>
       <rect x="9" y="9" width="12" height="12" rx="2" />
@@ -172,6 +173,16 @@ const PATHS = {
       <circle cx="12" cy="7" r="1.5" />
       <circle cx="12" cy="12" r="1.5" />
       <circle cx="12" cy="17" r="1.5" />
+    </>
+  ),
+  notebook: (
+    <>
+      <path d="M4 4a2 2 0 0 1 2-2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2z" />
+      <line x1="4" y1="7" x2="2.5" y2="7" />
+      <line x1="4" y1="12" x2="2.5" y2="12" />
+      <line x1="4" y1="17" x2="2.5" y2="17" />
+      <line x1="9" y1="7" x2="15" y2="7" />
+      <line x1="9" y1="11" x2="15" y2="11" />
     </>
   ),
   chevronDown: <polyline points="6 9 12 15 18 9" />,

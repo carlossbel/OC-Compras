@@ -1,0 +1,138 @@
+import { useState, useMemo } from "react";
+import { Navigate } from "react-router-dom";
+import Topbar from "../components/Topbar";
+import Icon from "../components/Icon";
+import GlassDropdown from "../components/GlassDropdown";
+import { useData } from "../context/DataContext";
+import { useAuth } from "../context/AuthContext";
+import { puedeVerPendientes } from "../constants/usuarios";
+import { crearNota, actualizarNota, eliminarNota } from "../services/ocService";
+import { fmtFecha } from "../utils/format";
+
+const URGENCIAS = [
+  { value: "alta", label: "🔴 Urgente", color: "#ef4444" },
+  { value: "media", label: "🟡 Media", color: "#f59e0b" },
+  { value: "baja", label: "🟢 Baja", color: "#10b981" },
+];
+const URG = Object.fromEntries(URGENCIAS.map((u) => [u.value, u]));
+const PESO = { alta: 0, media: 1, baja: 2 };
+
+function esURL(s) {
+  return /^https?:\/\//i.test((s || "").trim());
+}
+function fechaNota(n) {
+  try {
+    if (n.creadoEn?.toDate) return n.creadoEn.toDate().toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
+  } catch {}
+  return "";
+}
+
+export default function Notas() {
+  const { notas } = useData();
+  const { user } = useAuth();
+
+  const [texto, setTexto] = useState("");
+  const [urgencia, setUrgencia] = useState("media");
+  const [referencia, setReferencia] = useState("");
+  const [guardando, setGuardando] = useState(false);
+
+  if (!puedeVerPendientes(user?.nombre)) return <Navigate to="/" replace />;
+
+  const ordenadas = useMemo(() => {
+    return [...notas].sort((a, b) => {
+      if (!!a.hecho !== !!b.hecho) return a.hecho ? 1 : -1;         // pendientes primero
+      const pa = PESO[a.urgencia] ?? 1, pb = PESO[b.urgencia] ?? 1;
+      if (pa !== pb) return pa - pb;                                 // urgencia
+      return 0;                                                      // ya viene por fecha desc
+    });
+  }, [notas]);
+
+  const agregar = async () => {
+    const t = texto.trim();
+    if (!t) return;
+    setGuardando(true);
+    try {
+      await crearNota({ texto: t, urgencia, referencia, autor: user?.nombre || "" });
+      setTexto(""); setReferencia(""); setUrgencia("media");
+    } catch (e) { console.error(e); alert("No se pudo guardar la nota (revisa las reglas de Firestore)."); }
+    finally { setGuardando(false); }
+  };
+
+  const toggle = (n) => actualizarNota(n.id, { hecho: !n.hecho });
+  const borrar = (n) => { if (confirm("¿Eliminar esta nota?")) eliminarNota(n.id); };
+
+  const pendientesCount = notas.filter((n) => !n.hecho).length;
+
+  return (
+    <>
+      <Topbar title="Pendientes" />
+      <div className="content" style={{ maxWidth: 920 }}>
+        <p className="td-mut" style={{ marginTop: 0, display: "flex", alignItems: "center", gap: 8 }}>
+          <Icon name="notebook" size={16} style={{ color: "#f59e0b" }} />
+          Libreta de pendientes compartida (Karla, Ana y Carlos). {pendientesCount} pendiente{pendientesCount === 1 ? "" : "s"}.
+        </p>
+
+        {/* Nueva nota */}
+        <div className="card nota-nueva" style={{ marginBottom: 18 }}>
+          <div className="section-title" style={{ margin: "0 0 12px", display: "flex", alignItems: "center", gap: 8 }}>
+            <Icon name="plus" size={16} /> Nueva nota
+          </div>
+          <div className="field">
+            <label>Comentario</label>
+            <textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe el pendiente o comentario…" />
+          </div>
+          <div className="form-grid" style={{ marginTop: 10 }}>
+            <div className="field">
+              <label>Urgencia</label>
+              <GlassDropdown value={urgencia} onChange={setUrgencia} options={URGENCIAS} />
+            </div>
+            <div className="field">
+              <label>Orden / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
+              <input value={referencia} onChange={(e) => setReferencia(e.target.value)} placeholder="CROL, OC o enlace (OneDrive…)" />
+            </div>
+          </div>
+          <div className="form-actions" style={{ justifyContent: "flex-end", marginTop: 14 }}>
+            <button className="btn btn-primary" onClick={agregar} disabled={!texto.trim() || guardando}>
+              <Icon name="plus" size={15} /> {guardando ? "Guardando…" : "Agregar pendiente"}
+            </button>
+          </div>
+        </div>
+
+        {/* Lista */}
+        {ordenadas.length === 0 ? (
+          <div className="card empty"><Icon name="notebook" size={40} strokeWidth={1.4} style={{ opacity: .5, marginBottom: 8, color: "#f59e0b" }} /><div>Sin pendientes por ahora.</div></div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {ordenadas.map((n) => {
+              const u = URG[n.urgencia] || URG.media;
+              return (
+                <div key={n.id} className={`card nota-card ${n.hecho ? "hecho" : ""}`} style={{ borderLeft: `4px solid ${u.color}` }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                    <button type="button" className="nota-check" onClick={() => toggle(n)} title={n.hecho ? "Marcar pendiente" : "Marcar hecho"}>
+                      <Icon name={n.hecho ? "checkCircle" : "circle"} size={20} style={n.hecho ? { color: "#10b981" } : { color: "var(--muted)" }} />
+                    </button>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="nota-texto">{n.texto}</div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
+                        <span className="chip" style={{ background: u.color, color: "#fff", fontSize: 11 }}>{u.label}</span>
+                        {n.referencia && (
+                          esURL(n.referencia)
+                            ? <a href={n.referencia} target="_blank" rel="noopener noreferrer" className="pdf-link"><Icon name="file" size={14} /> Ver vínculo</a>
+                            : <span className="chip soft" style={{ fontSize: 11 }}><Icon name="list" size={12} /> {n.referencia}</span>
+                        )}
+                        <span className="td-mut" style={{ fontSize: 12 }}>{n.autor}{fechaNota(n) ? ` · ${fechaNota(n)}` : ""}</span>
+                      </div>
+                    </div>
+                    <button type="button" className="icon-btn-del sm" title="Eliminar" onClick={() => borrar(n)}>
+                      <Icon name="trash" size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
