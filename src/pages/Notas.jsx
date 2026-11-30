@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import Topbar from "../components/Topbar";
 import Icon from "../components/Icon";
 import GlassDropdown from "../components/GlassDropdown";
+import DetalleOC from "../components/DetalleOC";
 import { useData } from "../context/DataContext";
 import { useAuth } from "../context/AuthContext";
 import { puedeVerPendientes } from "../constants/usuarios";
@@ -28,13 +29,22 @@ function fechaNota(n) {
 }
 
 export default function Notas() {
-  const { notas } = useData();
+  const { notas, ordenes } = useData();
   const { user } = useAuth();
 
   const [texto, setTexto] = useState("");
   const [urgencia, setUrgencia] = useState("media");
   const [referencia, setReferencia] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [verOC, setVerOC] = useState(null);
+
+  // CROLs existentes en la BD (para autocompletar y vincular).
+  const ordenPorCrol = useMemo(() => {
+    const m = {};
+    for (const o of ordenes) { const c = (o.crol || "").toString().trim(); if (c && !m[c]) m[c] = o; }
+    return m;
+  }, [ordenes]);
+  const croles = useMemo(() => Object.keys(ordenPorCrol).sort((a, b) => a.localeCompare(b, "es", { numeric: true })), [ordenPorCrol]);
 
   if (!puedeVerPendientes(user?.nombre)) return <Navigate to="/" replace />;
 
@@ -87,8 +97,18 @@ export default function Notas() {
               <GlassDropdown value={urgencia} onChange={setUrgencia} options={URGENCIAS} />
             </div>
             <div className="field">
-              <label>Orden / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
-              <input value={referencia} onChange={(e) => setReferencia(e.target.value)} placeholder="CROL, OC o enlace (OneDrive…)" />
+              <label>CROL / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
+              <input
+                list="croles-bd"
+                value={referencia}
+                onChange={(e) => setReferencia(e.target.value)}
+                placeholder="Escribe o elige una CROL existente…"
+              />
+              <datalist id="croles-bd">
+                {croles.map((c) => (
+                  <option key={c} value={c}>{ordenPorCrol[c]?.cliente ? `${c} — ${ordenPorCrol[c].cliente}` : c}</option>
+                ))}
+              </datalist>
             </div>
           </div>
           <div className="form-actions" style={{ justifyContent: "flex-end", marginTop: 14 }}>
@@ -116,9 +136,11 @@ export default function Notas() {
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
                         <span className="chip" style={{ background: u.color, color: "#fff", fontSize: 11 }}>{u.label}</span>
                         {n.referencia && (
-                          esURL(n.referencia)
-                            ? <a href={n.referencia} target="_blank" rel="noopener noreferrer" className="pdf-link"><Icon name="file" size={14} /> Ver vínculo</a>
-                            : <span className="chip soft" style={{ fontSize: 11 }}><Icon name="list" size={12} /> {n.referencia}</span>
+                          ordenPorCrol[(n.referencia || "").trim()]
+                            ? <button type="button" className="chip soft" style={{ fontSize: 11, cursor: "pointer", border: "none" }} onClick={() => setVerOC(ordenPorCrol[n.referencia.trim()])} title="Abrir la orden"><Icon name="file" size={12} /> CROL {n.referencia}</button>
+                            : esURL(n.referencia)
+                              ? <a href={n.referencia} target="_blank" rel="noopener noreferrer" className="pdf-link"><Icon name="file" size={14} /> Ver vínculo</a>
+                              : <span className="chip soft" style={{ fontSize: 11 }}><Icon name="list" size={12} /> {n.referencia}</span>
                         )}
                         <span className="td-mut" style={{ fontSize: 12 }}>{n.autor}{fechaNota(n) ? ` · ${fechaNota(n)}` : ""}</span>
                       </div>
@@ -133,6 +155,8 @@ export default function Notas() {
           </div>
         )}
       </div>
+
+      {verOC && <DetalleOC oc={verOC} onClose={() => setVerOC(null)} />}
     </>
   );
 }
