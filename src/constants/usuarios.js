@@ -19,6 +19,7 @@ export const USUARIOS = [
   { nombre: "Leonardo Ortega", pass: "030625", rol: "lector" },
 
   { nombre: "Miguel Rincon", pass: "1234", rol: "lector" },
+  { nombre: "Josue Baruc", pass: "0000", rol: "lector" },
 
   // Solo lectura (contraseña temporal 0000 — actualizar)
   { nombre: "Cuauhtemoc Muñoz", pass: "0000", rol: "lector" },
