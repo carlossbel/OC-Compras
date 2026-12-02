@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import Topbar from "../components/Topbar";
 import Icon from "../components/Icon";
 import GlassDropdown from "../components/GlassDropdown";
+import CrolSelect from "../components/CrolSelect";
 import DetalleOC from "../components/DetalleOC";
 import { useData } from "../context/DataContext";
 import { useAuth } from "../context/AuthContext";
@@ -98,17 +99,12 @@ export default function Notas() {
             </div>
             <div className="field">
               <label>CROL / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
-              <input
-                list="croles-bd"
+              <CrolSelect
                 value={referencia}
-                onChange={(e) => setReferencia(e.target.value)}
-                placeholder="Escribe o elige una CROL existente…"
+                onChange={setReferencia}
+                croles={croles}
+                clientePorCrol={Object.fromEntries(croles.map((c) => [c, ordenPorCrol[c]?.cliente || ""]))}
               />
-              <datalist id="croles-bd">
-                {croles.map((c) => (
-                  <option key={c} value={c}>{ordenPorCrol[c]?.cliente ? `${c} — ${ordenPorCrol[c].cliente}` : c}</option>
-                ))}
-              </datalist>
             </div>
           </div>
           <div className="form-actions" style={{ justifyContent: "flex-end", marginTop: 14 }}>
