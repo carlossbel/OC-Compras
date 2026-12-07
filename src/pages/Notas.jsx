@@ -38,6 +38,11 @@ export default function Notas() {
   const [referencia, setReferencia] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [verOC, setVerOC] = useState(null);
+  // Edición en línea de una nota existente.
+  const [editId, setEditId] = useState(null);
+  const [eTexto, setETexto] = useState("");
+  const [eUrg, setEUrg] = useState("media");
+  const [eRef, setERef] = useState("");
 
   // CROLs existentes en la BD (para autocompletar y vincular).
   const ordenPorCrol = useMemo(() => {
@@ -72,6 +77,15 @@ export default function Notas() {
   const toggle = (n) => actualizarNota(n.id, { hecho: !n.hecho });
   const borrar = (n) => { if (confirm("¿Eliminar esta nota?")) eliminarNota(n.id); };
 
+  const empezarEdit = (n) => { setEditId(n.id); setETexto(n.texto || ""); setEUrg(n.urgencia || "media"); setERef(n.referencia || ""); };
+  const cancelarEdit = () => setEditId(null);
+  const guardarEdit = async () => {
+    const t = eTexto.trim();
+    if (!t) return;
+    try { await actualizarNota(editId, { texto: t, urgencia: eUrg, referencia: (eRef || "").trim(), editadoPor: user?.nombre || "" }); setEditId(null); }
+    catch (e) { console.error(e); alert("No se pudo editar la nota."); }
+  };
+
   const pendientesCount = notas.filter((n) => !n.hecho).length;
 
   return (
@@ -80,7 +94,7 @@ export default function Notas() {
       <div className="content" style={{ maxWidth: 920 }}>
         <p className="td-mut" style={{ marginTop: 0, display: "flex", alignItems: "center", gap: 8 }}>
           <Icon name="notebook" size={16} style={{ color: "#f59e0b" }} />
-          Libreta de pendientes compartida (Karla, Ana y Carlos). {pendientesCount} pendiente{pendientesCount === 1 ? "" : "s"}.
+          Libreta de pendientes compartida. {pendientesCount} pendiente{pendientesCount === 1 ? "" : "s"}.
         </p>
 
         {/* Nueva nota */}
@@ -121,30 +135,62 @@ export default function Notas() {
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {ordenadas.map((n) => {
               const u = URG[n.urgencia] || URG.media;
+              const editando = editId === n.id;
               return (
-                <div key={n.id} className={`card nota-card ${n.hecho ? "hecho" : ""}`} style={{ borderLeft: `4px solid ${u.color}` }}>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                    <button type="button" className="nota-check" onClick={() => toggle(n)} title={n.hecho ? "Marcar pendiente" : "Marcar hecho"}>
-                      <Icon name={n.hecho ? "checkCircle" : "circle"} size={20} style={n.hecho ? { color: "#10b981" } : { color: "var(--muted)" }} />
-                    </button>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="nota-texto">{n.texto}</div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
-                        <span className="chip" style={{ background: u.color, color: "#fff", fontSize: 11 }}>{u.label}</span>
-                        {n.referencia && (
-                          ordenPorCrol[(n.referencia || "").trim()]
-                            ? <button type="button" className="chip soft" style={{ fontSize: 11, cursor: "pointer", border: "none" }} onClick={() => setVerOC(ordenPorCrol[n.referencia.trim()])} title="Abrir la orden"><Icon name="file" size={12} /> CROL {n.referencia}</button>
-                            : esURL(n.referencia)
-                              ? <a href={n.referencia} target="_blank" rel="noopener noreferrer" className="pdf-link"><Icon name="file" size={14} /> Ver vínculo</a>
-                              : <span className="chip soft" style={{ fontSize: 11 }}><Icon name="list" size={12} /> {n.referencia}</span>
-                        )}
-                        <span className="td-mut" style={{ fontSize: 12 }}>{n.autor}{fechaNota(n) ? ` · ${fechaNota(n)}` : ""}</span>
+                <div key={n.id} className={`card nota-card ${n.hecho ? "hecho" : ""}`} style={{ borderLeft: `4px solid ${(editando ? URG[eUrg] : u).color}` }}>
+                  {editando ? (
+                    <div>
+                      <div className="field" style={{ marginBottom: 10 }}>
+                        <label>Comentario</label>
+                        <textarea rows={3} value={eTexto} onChange={(e) => setETexto(e.target.value)} />
+                      </div>
+                      <div className="form-grid">
+                        <div className="field">
+                          <label>Urgencia</label>
+                          <GlassDropdown value={eUrg} onChange={setEUrg} options={URGENCIAS} />
+                        </div>
+                        <div className="field">
+                          <label>CROL / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
+                          <CrolSelect value={eRef} onChange={setERef} croles={croles} clientePorCrol={Object.fromEntries(croles.map((c) => [c, ordenPorCrol[c]?.cliente || ""]))} />
+                        </div>
+                      </div>
+                      <div className="form-actions" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+                        <button className="btn btn-outline" onClick={cancelarEdit}>Cancelar</button>
+                        <button className="btn btn-primary" onClick={guardarEdit} disabled={!eTexto.trim()}><Icon name="check" size={15} /> Guardar</button>
                       </div>
                     </div>
-                    <button type="button" className="icon-btn-del sm" title="Eliminar" onClick={() => borrar(n)}>
-                      <Icon name="trash" size={13} />
-                    </button>
-                  </div>
+                  ) : (
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                      <button type="button" className="nota-check" onClick={() => toggle(n)} title={n.hecho ? "Marcar pendiente" : "Marcar hecho"}>
+                        <Icon name={n.hecho ? "checkCircle" : "circle"} size={20} style={n.hecho ? { color: "#10b981" } : { color: "var(--muted)" }} />
+                      </button>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="nota-texto">{n.texto}</div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
+                          <span className="chip" style={{ background: u.color, color: "#fff", fontSize: 11 }}>{u.label}</span>
+                          {n.referencia && (
+                            ordenPorCrol[(n.referencia || "").trim()]
+                              ? <button type="button" className="chip soft" style={{ fontSize: 11, cursor: "pointer", border: "none" }} onClick={() => setVerOC(ordenPorCrol[n.referencia.trim()])} title="Abrir la orden"><Icon name="file" size={12} /> CROL {n.referencia}</button>
+                              : esURL(n.referencia)
+                                ? <a href={n.referencia} target="_blank" rel="noopener noreferrer" className="pdf-link"><Icon name="file" size={14} /> Ver vínculo</a>
+                                : <span className="chip soft" style={{ fontSize: 11 }}><Icon name="list" size={12} /> {n.referencia}</span>
+                          )}
+                          <span className="td-mut" style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                            <Icon name="user" size={12} /> {n.autor || "—"}{fechaNota(n) ? ` · ${fechaNota(n)}` : ""}
+                            {n.editadoPor && n.editadoPor !== n.autor ? ` · editó ${n.editadoPor}` : ""}
+                          </span>
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                        <button type="button" className="icon-btn sm" title="Editar" onClick={() => empezarEdit(n)}>
+                          <Icon name="edit" size={13} />
+                        </button>
+                        <button type="button" className="icon-btn-del sm" title="Eliminar" onClick={() => borrar(n)}>
+                          <Icon name="trash" size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
