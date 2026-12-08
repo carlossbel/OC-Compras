@@ -5,7 +5,7 @@ import Icon from "../components/Icon";
 import { useData } from "../context/DataContext";
 import { ESTADOS_ENVIO, ETAPAS } from "../constants/catalogs";
 import { VENDEDORES, vendedorDeOC } from "../constants/vendedores";
-import { indicadorEntregas, evalEntrega } from "../utils/estimacion";
+import { indicadorEntregas, indicadorIngreso, evalEntrega } from "../utils/estimacion";
 import { fmtFecha, cantidadTotal } from "../utils/format";
 
 const CAMPOS_FECHA = [
@@ -57,7 +57,7 @@ function esc(v) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function exportarPDF(rows, f, ind, porMes) {
+function exportarPDF(rows, f, ind, porMes, ing) {
   const cols = [
     ["Cliente", "cliente"], ["OC Cliente", "ocCliente"], ["CROL", "crol"],
     ["Clave", "claveProducto"], ["Descripción", "descripcion"],
@@ -135,7 +135,8 @@ function exportarPDF(rows, f, ind, porMes) {
     <div class="kpi"><div class="n">${ind.porEtapa.Seguimiento}</div><div class="l">Seguimiento</div></div>
     <div class="kpi"><div class="n">${ind.porEtapa.Finalizado}</div><div class="l">Finalizado</div></div>
     <div class="kpi"><div class="n">${ind.porEtapa.Cerrada}</div><div class="l">Cerradas</div></div>
-    <div class="kpi"><div class="n">${ind.pct === null ? "—" : ind.pct + "%"}</div><div class="l">A tiempo (${ind.evaluadas})</div></div>
+    <div class="kpi"><div class="n">${ind.pct === null ? "—" : ind.pct + "%"}</div><div class="l">Entregas a tiempo (${ind.evaluadas})</div></div>
+    <div class="kpi"><div class="n">${!ing || ing.pct === null ? "—" : ing.pct + "%"}</div><div class="l">Ingreso OC ≤2d (${ing ? ing.total : 0})</div></div>
   </div>
   <div class="info">
     <div><b>Rango:</b> ${esc(rango)}</div>
@@ -211,6 +212,9 @@ export default function Reportes() {
     return { porEtapa, cantidad, aTiempo: ent.aTiempo, atrasadas: ent.atrasadas, evaluadas: ent.total, pct: ent.pct };
   }, [rows]);
 
+  // Indicador de ingreso de OC a tiempo (≤ 2 días hábiles) sobre el filtro.
+  const ing = useMemo(() => indicadorIngreso(rows), [rows]);
+
   // Indicador de cerradas por mes (agrupado por mes de entrega real).
   const porMes = useMemo(() => {
     const map = {}; // "YYYY-MM" -> {cerradas, aTiempo, atrasadas, noAplica}
@@ -245,7 +249,7 @@ export default function Reportes() {
         <button className="btn btn-outline" onClick={() => exportarCSV(rows)} disabled={!rows.length}>
           <Icon name="download" size={16} /> CSV
         </button>
-        <button className="btn btn-primary" onClick={() => exportarPDF(rows, f, ind, porMes)} disabled={!rows.length}>
+        <button className="btn btn-primary" onClick={() => exportarPDF(rows, f, ind, porMes, ing)} disabled={!rows.length}>
           <Icon name="file" size={16} /> Exportar PDF
         </button>
       </Topbar>
@@ -349,23 +353,49 @@ export default function Reportes() {
             )}
           </div>
 
+          {/* Indicador de ingreso de OC a tiempo (≤ 2 días hábiles) */}
           <div className="card">
-            <div className="section-title" style={{ margin: "0 0 14px" }}>Por estado de envío</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-              {ESTADOS_ENVIO.map((s) => {
-                const n = rows.filter((o) => o.estadoEnvio === s).length;
-                const pct = rows.length ? Math.round((n / rows.length) * 100) : 0;
-                return (
-                  <div key={s} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
-                    <span style={{ minWidth: 130 }}>{s}</span>
-                    <div className="ind-bar" style={{ flex: 1, height: 9 }}>
-                      <span style={{ width: `${pct}%`, background: "var(--navy-600)" }} />
-                    </div>
-                    <b style={{ minWidth: 28, textAlign: "right" }}>{n}</b>
+            <div className="section-title" style={{ margin: "0 0 14px" }}>Indicador · Ingreso de OC a tiempo</div>
+            {ing.total > 0 ? (
+              <>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 12 }}>
+                  <span style={{ fontSize: 40, fontWeight: 800, color: "var(--blue)" }}>{ing.pct}%</span>
+                  <span className="td-mut">dentro de 2 días · {ing.total} evaluadas</span>
+                </div>
+                <div className="ind-bar">
+                  <span style={{ width: `${ing.pct}%`, background: "var(--blue)" }} />
+                  <span style={{ width: `${100 - ing.pct}%`, background: "#f59e0b" }} />
+                </div>
+                <div style={{ display: "flex", gap: 20, marginTop: 12 }}>
+                  <span><b style={{ color: "var(--blue)" }}>{ing.aTiempo}</b> <span className="td-mut">dentro de 2 días</span></span>
+                  <span><b style={{ color: "#f59e0b" }}>{ing.fuera}</b> <span className="td-mut">fuera del plazo</span></span>
+                </div>
+                <div className="td-mut" style={{ fontSize: 11.5, marginTop: 10 }}>
+                  Días hábiles entre la fecha de envío a compras y la de proceso.
+                </div>
+              </>
+            ) : (
+              <div className="empty"><Icon name="inbox" size={36} strokeWidth={1.4} style={{ opacity: .5, marginBottom: 8 }} /><div>No hay órdenes con fecha de envío a compras y de proceso en este filtro.</div></div>
+            )}
+          </div>
+        </div>
+
+        <div className="card" style={{ marginTop: 16 }}>
+          <div className="section-title" style={{ margin: "0 0 14px" }}>Por estado de envío</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+            {ESTADOS_ENVIO.map((s) => {
+              const n = rows.filter((o) => o.estadoEnvio === s).length;
+              const pct = rows.length ? Math.round((n / rows.length) * 100) : 0;
+              return (
+                <div key={s} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+                  <span style={{ minWidth: 130 }}>{s}</span>
+                  <div className="ind-bar" style={{ flex: 1, height: 9 }}>
+                    <span style={{ width: `${pct}%`, background: "var(--navy-600)" }} />
                   </div>
-                );
-              })}
-            </div>
+                  <b style={{ minWidth: 28, textAlign: "right" }}>{n}</b>
+                </div>
+              );
+            })}
           </div>
         </div>
 
