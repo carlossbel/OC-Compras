@@ -8,6 +8,8 @@ import Progreso from "./Progreso";
 import GlassDropdown from "./GlassDropdown";
 import Icon from "./Icon";
 import { useAuth } from "../context/AuthContext";
+import { useData } from "../context/DataContext";
+import { puedeVerPendientes } from "../constants/usuarios";
 import { ESTADOS_ENVIO } from "../constants/catalogs";
 import { fmtFecha, fmtNum, partidasDe, facturasDe, clientesDe, cantidadTotal } from "../utils/format";
 import { estaAtrasada } from "../utils/estimacion";
@@ -18,9 +20,16 @@ import {
   cerrarOrden,
   reabrirOrden,
   eliminarOrden,
+  crearNota,
 } from "../services/ocService";
 
 const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+const URGENCIAS = [
+  { value: "alta", label: "🔴 Urgente" },
+  { value: "media", label: "🟡 Media" },
+  { value: "baja", label: "🟢 Baja" },
+];
 
 function Item({ k, v, alerta }) {
   return (
@@ -52,11 +61,31 @@ function PdfLink({ k, url }) {
 
 export default function DetalleOC({ oc, onClose }) {
   const { esAdmin, esSuper, user } = useAuth();
+  const { notas } = useData();
   const [editar, setEditar] = useState(false);
   const [duplicar, setDuplicar] = useState(false);
 
   // Karla y Ana (y Sistemas) pueden duplicar órdenes para no re-capturarlas.
   const puedeDuplicar = esSuper || ["karla arriaga", "ana garcia"].includes(norm(user?.nombre));
+
+  // Pendientes vinculados a esta CROL.
+  const puedeNota = puedeVerPendientes(user?.nombre);
+  const crol = (oc.crol || "").trim();
+  const tieneNota = !!crol && (notas || []).some((n) => (n.referencia || "").trim() === crol);
+  const [agregarNota, setAgregarNota] = useState(false);
+  const [nTexto, setNTexto] = useState("");
+  const [nUrg, setNUrg] = useState("media");
+  const [nGuardando, setNGuardando] = useState(false);
+  const guardarNota = async () => {
+    const t = nTexto.trim();
+    if (!t) return;
+    setNGuardando(true);
+    try {
+      await crearNota({ texto: t, urgencia: nUrg, referencia: crol, autor: user?.nombre || "" });
+      setAgregarNota(false); setNTexto(""); setNUrg("media");
+    } catch (e) { console.error(e); alert("No se pudo guardar el pendiente (revisa las reglas de Firestore)."); }
+    finally { setNGuardando(false); }
+  };
 
   // Copia de la orden sin los campos del sistema (para nacer como orden nueva).
   const duplicado = (() => {
@@ -231,6 +260,16 @@ export default function DetalleOC({ oc, onClose }) {
             <div className="form-actions" style={{ justifyContent: "space-between" }}>
               <button className="btn btn-danger" onClick={borrar}><Icon name="trash" size={16} /> Eliminar</button>
               <div style={{ display: "flex", gap: 10 }}>
+                {puedeNota && crol && (
+                  <button
+                    className="btn btn-outline"
+                    onClick={() => setAgregarNota(true)}
+                    title={tieneNota ? "Esta CROL ya tiene pendiente(s) — agregar otro" : "Agregar pendiente a esta CROL"}
+                    style={tieneNota ? { color: "#f59e0b", borderColor: "#f59e0b" } : undefined}
+                  >
+                    <Icon name="notebook" size={16} />
+                  </button>
+                )}
                 {puedeDuplicar && (
                   <button className="btn btn-outline" onClick={() => setDuplicar(true)} title="Duplicar orden"><Icon name="copy" size={16} /></button>
                 )}
@@ -244,6 +283,31 @@ export default function DetalleOC({ oc, onClose }) {
             </div>
           )}
         </>
+      )}
+
+      {agregarNota && (
+        <Modal title="Agregar pendiente a la CROL" onClose={() => setAgregarNota(false)} maxWidth={480}>
+          <div className="field">
+            <label>CROL</label>
+            <div className="chip soft" style={{ fontSize: 13 }}>
+              <Icon name="file" size={13} /> {crol}{oc.cliente ? ` · ${oc.cliente}` : ""}
+            </div>
+          </div>
+          <div className="field" style={{ marginTop: 12 }}>
+            <label>Comentario</label>
+            <textarea rows={3} value={nTexto} onChange={(e) => setNTexto(e.target.value)} placeholder="Escribe el pendiente o comentario…" autoFocus />
+          </div>
+          <div className="field" style={{ marginTop: 12 }}>
+            <label>Urgencia</label>
+            <GlassDropdown value={nUrg} onChange={setNUrg} options={URGENCIAS} />
+          </div>
+          <div className="form-actions" style={{ justifyContent: "flex-end", marginTop: 16 }}>
+            <button className="btn btn-outline" onClick={() => setAgregarNota(false)}>Cancelar</button>
+            <button className="btn btn-primary" onClick={guardarNota} disabled={!nTexto.trim() || nGuardando}>
+              <Icon name="plus" size={15} /> {nGuardando ? "Guardando…" : "Agregar pendiente"}
+            </button>
+          </div>
+        </Modal>
       )}
     </Modal>
   );

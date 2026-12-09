@@ -563,6 +563,11 @@ tbody tr.fila-atrasada:hover { background: rgba(239, 68, 68, 0.14); }
 :root[data-modo="noche"] tbody tr.fila-atrasada { background: rgba(239, 68, 68, 0.14); }
 :root[data-modo="noche"] tbody tr.fila-atrasada:hover { background: rgba(239, 68, 68, 0.2); }
 
+tbody tr.fila-con-nota { background: rgba(245, 158, 11, 0.08); box-shadow: inset 3px 0 0 #f59e0b; }
+tbody tr.fila-con-nota:hover { background: rgba(245, 158, 11, 0.14); }
+:root[data-modo="noche"] tbody tr.fila-con-nota { background: rgba(245, 158, 11, 0.14); }
+:root[data-modo="noche"] tbody tr.fila-con-nota:hover { background: rgba(245, 158, 11, 0.2); }
+
 .ayuda-filtros { display: flex; flex-direction: column; gap: 12px; }
 .ayuda-filtro { display: flex; align-items: flex-start; gap: 12px; font-size: 13px; color: var(--muted); line-height: 1.55; }
 .ayuda-filtro b { color: var(--text); }
@@ -591,10 +596,6 @@ tbody tr.fila-atrasada:hover { background: rgba(239, 68, 68, 0.14); }
 .nota-card.hecho .nota-texto { text-decoration: line-through; color: var(--muted); }
 .nota-check { background: none; border: none; cursor: pointer; padding: 0; display: grid; place-items: center; margin-top: 1px; flex-shrink: 0; }
 .nota-nueva .field textarea { min-height: 70px; }
-
-/* Icono de nota junto a la CROL en las tablas */
-.crol-nota-btn { background: none; border: none; cursor: pointer; padding: 2px; border-radius: 6px; display: inline-grid; place-items: center; color: var(--muted); line-height: 0; transition: background .15s, color .15s; }
-.crol-nota-btn:hover { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #f59e0b; }
 
 /* Selector buscable de CROL */
 .crol-sel { position: relative; width: 100%; }
