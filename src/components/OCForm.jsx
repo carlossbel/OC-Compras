@@ -206,14 +206,12 @@ export default function OCForm({ inicial, onSubmit, onCancel, modo = "crear" }) 
               <GlassDropdown value={pa.partida} onChange={(v) => setPartida(idx, "partida", v)} options={PARTIDAS} />
             </div>
             <div className="field">
-              <label>Clave de producto</label>
-              <input value={pa.claveProducto} onChange={(e) => setPartida(idx, "claveProducto", e.target.value)} placeholder="Ej. CMM26-10-022" />
+              <label>Clave de producto <span className="td-mut" style={{ fontWeight: 400 }}>· y cantidad</span></label>
+              <div style={{ display: "flex", gap: 10 }}>
+                <input style={{ flex: 1, minWidth: 0 }} value={pa.claveProducto} onChange={(e) => setPartida(idx, "claveProducto", e.target.value)} placeholder="Ej. CMM26-10-022" />
+                <input type="number" min="0" style={{ width: 90, flexShrink: 0, textAlign: "center" }} value={pa.cantidad} onChange={(e) => setPartida(idx, "cantidad", e.target.value)} placeholder="Cant." title="Cantidad" />
+              </div>
             </div>
-            <div className="field">
-              <label>Cantidad</label>
-              <input type="number" min="0" value={pa.cantidad} onChange={(e) => setPartida(idx, "cantidad", e.target.value)} />
-            </div>
-            <div className="field" />
             <div className="field full">
               <label>Descripción</label>
               <textarea value={pa.descripcion} onChange={(e) => setPartida(idx, "descripcion", e.target.value)} placeholder="Descripción del producto" />
