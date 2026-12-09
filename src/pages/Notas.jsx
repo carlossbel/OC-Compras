@@ -103,23 +103,21 @@ export default function Notas() {
             <Icon name="plus" size={16} /> Nueva nota
           </div>
           <div className="field">
+            <label>CROL / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
+            <CrolSelect
+              value={referencia}
+              onChange={setReferencia}
+              croles={croles}
+              clientePorCrol={Object.fromEntries(croles.map((c) => [c, ordenPorCrol[c]?.cliente || ""]))}
+            />
+          </div>
+          <div className="field" style={{ marginTop: 10 }}>
             <label>Comentario</label>
             <textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe el pendiente o comentario…" />
           </div>
-          <div className="form-grid" style={{ marginTop: 10 }}>
-            <div className="field">
-              <label>Urgencia</label>
-              <GlassDropdown value={urgencia} onChange={setUrgencia} options={URGENCIAS} />
-            </div>
-            <div className="field">
-              <label>CROL / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
-              <CrolSelect
-                value={referencia}
-                onChange={setReferencia}
-                croles={croles}
-                clientePorCrol={Object.fromEntries(croles.map((c) => [c, ordenPorCrol[c]?.cliente || ""]))}
-              />
-            </div>
+          <div className="field" style={{ marginTop: 10 }}>
+            <label>Urgencia</label>
+            <GlassDropdown value={urgencia} onChange={setUrgencia} options={URGENCIAS} />
           </div>
           <div className="form-actions" style={{ justifyContent: "flex-end", marginTop: 14 }}>
             <button className="btn btn-primary" onClick={agregar} disabled={!texto.trim() || guardando}>
@@ -141,18 +139,16 @@ export default function Notas() {
                   {editando ? (
                     <div>
                       <div className="field" style={{ marginBottom: 10 }}>
+                        <label>CROL / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
+                        <CrolSelect value={eRef} onChange={setERef} croles={croles} clientePorCrol={Object.fromEntries(croles.map((c) => [c, ordenPorCrol[c]?.cliente || ""]))} />
+                      </div>
+                      <div className="field" style={{ marginBottom: 10 }}>
                         <label>Comentario</label>
                         <textarea rows={3} value={eTexto} onChange={(e) => setETexto(e.target.value)} />
                       </div>
-                      <div className="form-grid">
-                        <div className="field">
-                          <label>Urgencia</label>
-                          <GlassDropdown value={eUrg} onChange={setEUrg} options={URGENCIAS} />
-                        </div>
-                        <div className="field">
-                          <label>CROL / vínculo <span className="td-mut" style={{ fontWeight: 400 }}>· opcional</span></label>
-                          <CrolSelect value={eRef} onChange={setERef} croles={croles} clientePorCrol={Object.fromEntries(croles.map((c) => [c, ordenPorCrol[c]?.cliente || ""]))} />
-                        </div>
+                      <div className="field">
+                        <label>Urgencia</label>
+                        <GlassDropdown value={eUrg} onChange={setEUrg} options={URGENCIAS} />
                       </div>
                       <div className="form-actions" style={{ justifyContent: "flex-end", marginTop: 12 }}>
                         <button className="btn btn-outline" onClick={cancelarEdit}>Cancelar</button>
