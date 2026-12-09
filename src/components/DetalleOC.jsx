@@ -71,7 +71,10 @@ export default function DetalleOC({ oc, onClose }) {
   // Pendientes vinculados a esta CROL.
   const puedeNota = puedeVerPendientes(user?.nombre);
   const crol = (oc.crol || "").trim();
-  const tieneNota = !!crol && (notas || []).some((n) => (n.referencia || "").trim() === crol);
+  const pendientesCrol = !crol ? [] : (notas || []).filter((n) => (n.referencia || "").trim() === crol);
+  const tieneNota = pendientesCrol.length > 0;
+  const URG = { alta: { label: "🔴 Urgente", color: "#ef4444" }, media: { label: "🟡 Media", color: "#f59e0b" }, baja: { label: "🟢 Baja", color: "#10b981" } };
+  const fechaNota = (n) => { try { if (n.creadoEn?.toDate) return n.creadoEn.toDate().toLocaleDateString("es-MX", { day: "2-digit", month: "short" }); } catch {} return ""; };
   const [agregarNota, setAgregarNota] = useState(false);
   const [nTexto, setNTexto] = useState("");
   const [nUrg, setNUrg] = useState("media");
@@ -252,6 +255,31 @@ export default function DetalleOC({ oc, onClose }) {
               <div style={{ marginTop: 16 }}>
                 <div className="k" style={{ fontSize: 11.5, textTransform: "uppercase", color: "var(--muted)", fontWeight: 600 }}>Comentario</div>
                 <div style={{ marginTop: 4 }}>{oc.comentario}</div>
+              </div>
+            )}
+
+            {puedeNota && pendientesCrol.length > 0 && (
+              <div style={{ marginTop: 16 }}>
+                <div className="k" style={{ fontSize: 11.5, textTransform: "uppercase", color: "var(--muted)", fontWeight: 600, marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                  <Icon name="notebook" size={14} style={{ color: "#f59e0b" }} /> Pendientes de esta CROL ({pendientesCrol.length})
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {pendientesCrol.map((n) => {
+                    const u = URG[n.urgencia] || URG.media;
+                    return (
+                      <div key={n.id} style={{ borderLeft: `3px solid ${u.color}`, background: "rgba(245,158,11,0.06)", borderRadius: 8, padding: "8px 12px" }}>
+                        <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", opacity: n.hecho ? 0.55 : 1, textDecoration: n.hecho ? "line-through" : "none" }}>{n.texto}</div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 5, flexWrap: "wrap" }}>
+                          <span className="chip" style={{ background: u.color, color: "#fff", fontSize: 10.5 }}>{u.label}</span>
+                          {n.hecho && <span className="chip soft" style={{ fontSize: 10.5 }}>Hecho</span>}
+                          <span className="td-mut" style={{ fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                            <Icon name="user" size={11} /> {n.autor || "—"}{fechaNota(n) ? ` · ${fechaNota(n)}` : ""}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
