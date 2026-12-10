@@ -36,3 +36,12 @@ const _norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
 // Usuarios que ven y gestionan el apartado de Pendientes (notas).
 export const USUARIOS_PENDIENTES = ["carlos beltran", "ana garcia", "karla arriaga"];
 export const puedeVerPendientes = (nombre) => USUARIOS_PENDIENTES.includes(_norm(nombre));
+
+// Usuarios que ven el dashboard GENERAL (todas las órdenes, no solo las suyas),
+// aunque también sean vendedores.
+export const USUARIOS_DASHBOARD_GENERAL = ["carlos beltran", "ana garcia", "karla arriaga"];
+export const veDashboardGeneral = (nombre) => USUARIOS_DASHBOARD_GENERAL.includes(_norm(nombre));
+
+// Usuarios a los que se les pueden levantar tickets desde Ayuda.
+export const DESTINATARIOS_TICKET = ["Ana Garcia", "Mario Crisanto", "Karla Arriaga"];
+export const atiendeTickets = (nombre) => DESTINATARIOS_TICKET.some((d) => _norm(d) === _norm(nombre));

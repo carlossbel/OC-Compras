@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { suscribirOrdenes, suscribirProveedores, suscribirClientes, suscribirNotas } from "../services/ocService";
+import { suscribirOrdenes, suscribirProveedores, suscribirClientes, suscribirNotas, suscribirTickets } from "../services/ocService";
 import { PROVEEDORES } from "../constants/catalogs";
 import { vendedorDeOC } from "../constants/vendedores";
 
@@ -11,6 +11,7 @@ export function DataProvider({ children }) {
   const [provExtra, setProvExtra] = useState([]); // proveedores agregados por usuarios [{id, nombre}]
   const [cliExtra, setCliExtra] = useState([]); // clientes agregados [{id, nombre, vendedor}]
   const [notas, setNotas] = useState([]); // pendientes/notas (Karla, Ana, Carlos)
+  const [tickets, setTickets] = useState([]); // tickets a Ana / Mario / Karla
 
   useEffect(() => {
     const unsub = suscribirOrdenes((rows) => {
@@ -32,6 +33,11 @@ export function DataProvider({ children }) {
 
   useEffect(() => {
     const unsub = suscribirNotas((rows) => setNotas(rows));
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    const unsub = suscribirTickets((rows) => setTickets(rows));
     return () => unsub();
   }, []);
 
@@ -78,7 +84,7 @@ export function DataProvider({ children }) {
   }, [clientesPorVendedor]);
 
   return (
-    <DataCtx.Provider value={{ ordenes, cargando, proveedores, provExtra, clientes, clientesPorVendedor, cliExtra, notas, ...derivados }}>
+    <DataCtx.Provider value={{ ordenes, cargando, proveedores, provExtra, clientes, clientesPorVendedor, cliExtra, notas, tickets, ...derivados }}>
       {children}
     </DataCtx.Provider>
   );

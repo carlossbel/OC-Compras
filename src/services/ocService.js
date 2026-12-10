@@ -152,3 +152,38 @@ export async function actualizarNota(id, data) {
 export async function eliminarNota(id) {
   return deleteDoc(doc(db, COL_NOTAS, id));
 }
+
+// ---- Tickets (preguntas a Ana / Mario / Karla sobre una CROL) ----
+const COL_TICKETS = "tickets";
+
+export function suscribirTickets(callback) {
+  const q = query(collection(db, COL_TICKETS), orderBy("creadoEn", "desc"));
+  return onSnapshot(
+    q,
+    (snap) => callback(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    (err) => { console.error("Error al leer tickets:", err); callback([]); }
+  );
+}
+
+export async function crearTicket(data) {
+  return addDoc(collection(db, COL_TICKETS), {
+    para: data.para || "",
+    crol: (data.crol || "").trim(),
+    mensaje: (data.mensaje || "").trim(),
+    urgencia: data.urgencia || "media",
+    imagen: data.imagen || "",
+    autor: data.autor || "",
+    estado: "abierto",
+    respuesta: "",
+    creadoEn: serverTimestamp(),
+    actualizadoEn: serverTimestamp(),
+  });
+}
+
+export async function actualizarTicket(id, data) {
+  return updateDoc(doc(db, COL_TICKETS, id), { ...data, actualizadoEn: serverTimestamp() });
+}
+
+export async function eliminarTicket(id) {
+  return deleteDoc(doc(db, COL_TICKETS, id));
+}

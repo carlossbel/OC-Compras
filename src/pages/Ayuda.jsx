@@ -1,6 +1,7 @@
 import Topbar from "../components/Topbar";
 import Icon from "../components/Icon";
 import FlowStepper from "../components/FlowStepper";
+import TicketsPanel from "../components/TicketsPanel";
 import { EstadoChip } from "../components/Chip";
 import { useAuth } from "../context/AuthContext";
 
@@ -34,6 +35,9 @@ export default function Ayuda() {
     <>
       <Topbar title="Ayuda" />
       <div className="content" style={{ maxWidth: 980 }}>
+        {/* Tickets — hasta arriba */}
+        <TicketsPanel />
+
         <div className="card" style={{ marginBottom: 16 }}>
           <h2 style={{ margin: "0 0 6px" }}>¿Cómo funciona el sistema?</h2>
           <p className="td-mut" style={{ margin: 0, lineHeight: 1.6 }}>

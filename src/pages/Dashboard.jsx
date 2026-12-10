@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { COLOR_ESTADO, ESTADOS_ENVIO } from "../constants/catalogs";
 import { indicadorEntregas, indicadorIngreso, colorSemaforo } from "../utils/estimacion";
 import { vendedorDeUsuario, vendedorDeOC, VENDEDORES } from "../constants/vendedores";
+import { veDashboardGeneral } from "../constants/usuarios";
 
 function Donut({ data }) {
   const total = data.reduce((s, d) => s + d.value, 0);
@@ -55,7 +56,8 @@ export default function Dashboard() {
   const { esAdmin, user } = useAuth();
   const nav = useNavigate();
 
-  const miVendedor = vendedorDeUsuario(user?.nombre);
+  // Carlos, Ana y Karla ven el dashboard general (todas las órdenes), aunque sean vendedores.
+  const miVendedor = veDashboardGeneral(user?.nombre) ? "" : vendedorDeUsuario(user?.nombre);
 
   // Órdenes y cerradas del perfil (si es vendedor, solo las suyas).
   const ordenesPerfil = miVendedor ? ordenes.filter((o) => vendedorDeOC(o) === miVendedor) : ordenes;
