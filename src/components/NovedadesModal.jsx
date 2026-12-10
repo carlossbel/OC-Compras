@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 
 // Sube esta versión cuando quieras que el aviso vuelva a aparecer para todos.
-const VERSION = "2026-12-10";
+const VERSION = "2026-12-10.2";
 const KEY = "oc_novedades_vista";
 const SEGUNDOS = 5;
 
