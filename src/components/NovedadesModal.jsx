@@ -22,18 +22,6 @@ const NOVEDADES = [
     titulo: "Soporte",
     texto: "Levanta tickets a Ana, Mario o Karla sobre una CROL: eliges o escribes la orden, pones la urgencia y hasta adjuntas una imagen. Ya está en el menú lateral.",
   },
-  {
-    icon: "search",
-    color: "#10b981",
-    titulo: "Cliente buscable en Nueva OC",
-    texto: "En Nueva OC escribe el cliente y aparecen las coincidencias; si no existe, lo agregas al vuelo.",
-  },
-  {
-    icon: "copy",
-    color: "#0ea5e9",
-    titulo: "Duplicar e indicadores",
-    texto: "Duplica órdenes para no recapturar, y revisa el indicador de ingreso de OC a tiempo en el Dashboard y Reportes.",
-  },
 ];
 
 export default function NovedadesModal() {
