@@ -33,9 +33,21 @@ export const ROL_LABEL = {
 };
 
 const _norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-// Usuarios que ven y gestionan el apartado de Pendientes (notas).
-export const USUARIOS_PENDIENTES = ["carlos beltran", "ana garcia", "karla arriaga"];
-export const puedeVerPendientes = (nombre) => USUARIOS_PENDIENTES.includes(_norm(nombre));
+
+// Libreta de pendientes COMPARTIDA: estos usuarios ven los pendientes de todos ellos.
+export const USUARIOS_PENDIENTES = ["carlos beltran", "ana garcia", "karla arriaga", "mario crisanto"];
+// Ahora TODOS los usuarios tienen pendientes (los que no comparten, solo ven los suyos).
+export const puedeVerPendientes = (nombre) => !!_norm(nombre);
+// ¿El usuario pertenece a la libreta compartida?
+export const comparteePendientes = (nombre) => USUARIOS_PENDIENTES.includes(_norm(nombre));
+// ¿Dos autores comparten la misma libreta? (mismo usuario, o ambos en el grupo compartido)
+export const mismaLibreta = (a, b) => {
+  const na = _norm(a), nb = _norm(b);
+  if (na && na === nb) return true;
+  return USUARIOS_PENDIENTES.includes(na) && USUARIOS_PENDIENTES.includes(nb);
+};
+// Filtra las notas/pendientes que un usuario puede ver.
+export const notasVisibles = (notas, nombre) => (notas || []).filter((n) => mismaLibreta(n.autor, nombre));
 
 // Usuarios que ven el dashboard GENERAL (todas las órdenes, no solo las suyas),
 // aunque también sean vendedores.

@@ -6,6 +6,8 @@ import Icon from "./Icon";
 import { fmtFecha, fmtNum, partidasDe, facturasDe, clientesDe, cantidadTotal } from "../utils/format";
 import { evalEntrega, colorSemaforo } from "../utils/estimacion";
 import { useData } from "../context/DataContext";
+import { useAuth } from "../context/AuthContext";
+import { notasVisibles } from "../constants/usuarios";
 
 const IND = {
   aTiempo: { txt: "A tiempo", color: "#10b981", bg: "#ecfdf5" },
@@ -31,13 +33,14 @@ export default function OCTable({
   const cols = 9 + (mostrarEtapa ? 1 : 0) + (mostrarIndicador ? 1 : 0) + (mostrarHoja ? 1 : 0);
 
   const { notas } = useData();
+  const { user } = useAuth();
 
-  // CROLs que ya tienen al menos un pendiente/comentario (para resaltar la fila en amarillo).
+  // CROLs que ya tienen al menos un pendiente visible para este usuario (fila amarilla).
   const crolesConNota = useMemo(() => {
     const s = new Set();
-    for (const n of notas || []) { const r = (n.referencia || "").trim(); if (r) s.add(r); }
+    for (const n of notasVisibles(notas, user?.nombre)) { const r = (n.referencia || "").trim(); if (r) s.add(r); }
     return s;
-  }, [notas]);
+  }, [notas, user]);
 
   return (
     <div className="table-wrap">

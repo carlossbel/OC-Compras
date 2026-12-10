@@ -7,7 +7,7 @@ import CrolSelect from "../components/CrolSelect";
 import DetalleOC from "../components/DetalleOC";
 import { useData } from "../context/DataContext";
 import { useAuth } from "../context/AuthContext";
-import { puedeVerPendientes } from "../constants/usuarios";
+import { puedeVerPendientes, comparteePendientes, notasVisibles } from "../constants/usuarios";
 import { crearNota, actualizarNota, eliminarNota } from "../services/ocService";
 import { fmtFecha } from "../utils/format";
 
@@ -54,14 +54,18 @@ export default function Notas() {
 
   if (!puedeVerPendientes(user?.nombre)) return <Navigate to="/" replace />;
 
+  // Solo los pendientes que este usuario puede ver (su libreta).
+  const visibles = useMemo(() => notasVisibles(notas, user?.nombre), [notas, user]);
+  const compartida = comparteePendientes(user?.nombre);
+
   const ordenadas = useMemo(() => {
-    return [...notas].sort((a, b) => {
+    return [...visibles].sort((a, b) => {
       if (!!a.hecho !== !!b.hecho) return a.hecho ? 1 : -1;         // pendientes primero
       const pa = PESO[a.urgencia] ?? 1, pb = PESO[b.urgencia] ?? 1;
       if (pa !== pb) return pa - pb;                                 // urgencia
       return 0;                                                      // ya viene por fecha desc
     });
-  }, [notas]);
+  }, [visibles]);
 
   const agregar = async () => {
     const t = texto.trim();
@@ -86,7 +90,7 @@ export default function Notas() {
     catch (e) { console.error(e); alert("No se pudo editar la nota."); }
   };
 
-  const pendientesCount = notas.filter((n) => !n.hecho).length;
+  const pendientesCount = visibles.filter((n) => !n.hecho).length;
 
   return (
     <>
@@ -94,7 +98,7 @@ export default function Notas() {
       <div className="content" style={{ maxWidth: 920 }}>
         <p className="td-mut" style={{ marginTop: 0, display: "flex", alignItems: "center", gap: 8 }}>
           <Icon name="notebook" size={16} style={{ color: "#f59e0b" }} />
-          Libreta de pendientes compartida. {pendientesCount} pendiente{pendientesCount === 1 ? "" : "s"}.
+          {compartida ? "Libreta de pendientes compartida." : "Tus pendientes personales. Solo tú los ves."} {pendientesCount} pendiente{pendientesCount === 1 ? "" : "s"}.
         </p>
 
         {/* Nueva nota */}
