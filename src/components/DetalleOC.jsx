@@ -72,7 +72,7 @@ export default function DetalleOC({ oc, onClose }) {
   const puedeNota = puedeVerPendientes(user?.nombre);
   const crol = (oc.crol || "").trim();
   const pendientesCrol = !crol ? [] : notasVisibles(notas, user?.nombre).filter((n) => (n.referencia || "").trim() === crol);
-  const tieneNota = pendientesCrol.length > 0;
+  const tieneNota = pendientesCrol.some((n) => !n.hecho); // ilumina solo si hay pendiente activo
   const URG = { alta: { label: "🔴 Urgente", color: "#ef4444" }, media: { label: "🟡 Media", color: "#f59e0b" }, baja: { label: "🟢 Baja", color: "#10b981" } };
   const fechaNota = (n) => { try { if (n.creadoEn?.toDate) return n.creadoEn.toDate().toLocaleDateString("es-MX", { day: "2-digit", month: "short" }); } catch {} return ""; };
   const [agregarNota, setAgregarNota] = useState(false);

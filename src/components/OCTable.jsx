@@ -35,10 +35,10 @@ export default function OCTable({
   const { notas } = useData();
   const { user } = useAuth();
 
-  // CROLs que ya tienen al menos un pendiente visible para este usuario (fila amarilla).
+  // CROLs con pendiente ACTIVO (no completado) visible para este usuario (fila amarilla).
   const crolesConNota = useMemo(() => {
     const s = new Set();
-    for (const n of notasVisibles(notas, user?.nombre)) { const r = (n.referencia || "").trim(); if (r) s.add(r); }
+    for (const n of notasVisibles(notas, user?.nombre)) { if (n.hecho) continue; const r = (n.referencia || "").trim(); if (r) s.add(r); }
     return s;
   }, [notas, user]);
 
