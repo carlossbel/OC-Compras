@@ -122,7 +122,7 @@ export default function TicketsPanel() {
   return (
     <div className="card" style={{ marginBottom: 16 }}>
       <div className="section-title" style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
-        <Icon name="help" size={17} /> Soporte
+        <Icon name="help" size={17} /> Preguntar sobre una CROL
       </div>
       <p className="td-mut" style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.6 }}>
         ¿Dudas sobre una orden? Levanta un <b>ticket</b> a <b>Ana</b>, <b>Mario</b> o <b>Karla</b>: elige la CROL

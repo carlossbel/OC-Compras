@@ -79,6 +79,9 @@ export default function Layout({ children }) {
           <NavLink to="/clientes" className={link}>
             <Icon name="user" className="nav-icon" /> Clientes
           </NavLink>
+          <NavLink to="/soporte" className={link}>
+            <Icon name="help" className="nav-icon" /> Soporte
+          </NavLink>
           <NavLink to="/ayuda" className={link}>
             <Icon name="help" className="nav-icon" /> Ayuda
           </NavLink>

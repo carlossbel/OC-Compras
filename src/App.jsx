@@ -12,6 +12,7 @@ import Buscador from "./pages/Buscador";
 import Reportes from "./pages/Reportes";
 import Clientes from "./pages/Clientes";
 import Notas from "./pages/Notas";
+import Soporte from "./pages/Soporte";
 import Ayuda from "./pages/Ayuda";
 import { puedeVerPendientes } from "./constants/usuarios";
 
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/clientes" element={<Clientes />} />
           <Route path="/pendientes-notas" element={puedeVerPendientes(user?.nombre) ? <Notas /> : <Navigate to="/" replace />} />
           <Route path="/buscador" element={<Buscador />} />
+          <Route path="/soporte" element={<Soporte />} />
           <Route path="/ayuda" element={<Ayuda />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,8 +1,6 @@
-import { useEffect } from "react";
 import Topbar from "../components/Topbar";
 import Icon from "../components/Icon";
 import FlowStepper from "../components/FlowStepper";
-import TicketsPanel from "../components/TicketsPanel";
 import { EstadoChip } from "../components/Chip";
 import { useAuth } from "../context/AuthContext";
 
@@ -31,14 +29,6 @@ function EstadoFila({ estado, etapa, desc }) {
 
 export default function Ayuda() {
   const { esAdmin } = useAuth();
-
-  // Si llegan con #soporte (desde el modal de novedades), baja a esa sección.
-  useEffect(() => {
-    if (window.location.hash === "#soporte") {
-      const el = document.getElementById("soporte");
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
-    }
-  }, []);
 
   return (
     <>
@@ -209,11 +199,6 @@ export default function Ayuda() {
               </p>
             </div>
           </div>
-        </div>
-
-        {/* Soporte — al final */}
-        <div id="soporte" style={{ marginTop: 16, scrollMarginTop: 16 }}>
-          <TicketsPanel />
         </div>
       </div>
     </>

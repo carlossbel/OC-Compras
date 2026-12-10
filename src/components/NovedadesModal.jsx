@@ -19,7 +19,7 @@ const NOVEDADES = [
     icon: "help",
     color: "#6366f1",
     titulo: "Soporte",
-    texto: "Levanta tickets a Ana, Mario o Karla sobre una CROL: eliges o escribes la orden, pones la urgencia y hasta adjuntas una imagen. Está al final de Ayuda.",
+    texto: "Levanta tickets a Ana, Mario o Karla sobre una CROL: eliges o escribes la orden, pones la urgencia y hasta adjuntas una imagen. Ya está en el menú lateral.",
   },
   {
     icon: "search",
@@ -86,7 +86,7 @@ export default function NovedadesModal() {
       <div className="form-actions" style={{ justifyContent: "space-between", alignItems: "center", marginTop: 18, flexWrap: "wrap", gap: 10 }}>
         <span className="td-mut" style={{ fontSize: 12 }}>Se cierra solo en {resto}s</span>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button className="btn btn-outline" onClick={() => irA("/ayuda#soporte")}>
+          <button className="btn btn-outline" onClick={() => irA("/soporte")}>
             <Icon name="help" size={15} /> Ir a Soporte
           </button>
           <button className="btn btn-primary" onClick={() => irA("/pendientes-notas")}>
