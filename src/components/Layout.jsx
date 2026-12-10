@@ -3,6 +3,7 @@ import { useData } from "../context/DataContext";
 import { useAuth } from "../context/AuthContext";
 import { ROL_LABEL, puedeVerPendientes } from "../constants/usuarios";
 import Icon from "./Icon";
+import NovedadesModal from "./NovedadesModal";
 
 const link = ({ isActive }) => (isActive ? "active" : "");
 
@@ -105,6 +106,8 @@ export default function Layout({ children }) {
       <div className="main">
         {children}
       </div>
+
+      <NovedadesModal />
     </div>
   );
 }
