@@ -5,8 +5,9 @@ import Icon from "./Icon";
 
 // Sube esta versión cuando quieras que el aviso vuelva a aparecer para todos.
 const VERSION = "2026-12-10.2";
-const KEY = "oc_novedades_vista";
-const SEGUNDOS = 5;
+const KEY = "oc_novedades_conteo"; // guarda "VERSION:vecesMostradas"
+const SEGUNDOS = 7;
+const MAX_VECES = 3;
 
 const NOVEDADES = [
   {
@@ -50,15 +51,23 @@ export default function NovedadesModal() {
   const cerrar = () => {
     setAbierto(false);
     limpiarTimers();
-    try { localStorage.setItem(KEY, VERSION); } catch {}
   };
 
   const abrirNovedades = () => { limpiarTimers(); setVista("detalle"); };
 
   useEffect(() => {
-    let visto = "";
-    try { visto = localStorage.getItem(KEY) || ""; } catch {}
-    if (visto === VERSION) return;
+    // Lee cuántas veces se ha mostrado esta versión.
+    let veces = 0;
+    try {
+      const guardado = localStorage.getItem(KEY) || "";
+      const [ver, n] = guardado.split(":");
+      if (ver === VERSION) veces = parseInt(n, 10) || 0;
+    } catch {}
+    if (veces >= MAX_VECES) return;
+
+    // Cuenta esta aparición.
+    try { localStorage.setItem(KEY, `${VERSION}:${veces + 1}`); } catch {}
+
     setAbierto(true);
     const tick = setInterval(() => setResto((s) => (s > 0 ? s - 1 : 0)), 1000);
     const fin = setTimeout(() => cerrar(), SEGUNDOS * 1000);
