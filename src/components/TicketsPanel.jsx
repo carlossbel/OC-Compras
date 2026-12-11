@@ -79,8 +79,9 @@ export default function TicketsPanel() {
   // Tickets que me tocan: los que yo levanté o los dirigidos a mí.
   const misTickets = useMemo(() => {
     const yo = norm(user?.nombre);
-    return [...tickets]
-      .filter((t) => norm(t.autor) === yo || norm(t.para) === yo)
+    // El equipo de soporte (Ana, Karla, Mario) ve TODOS los tickets; los demás solo los suyos.
+    const base = soyAtiende ? [...tickets] : tickets.filter((t) => norm(t.autor) === yo);
+    return base
       .sort((a, b) => {
         const ra = a.estado === "resuelto", rb = b.estado === "resuelto";
         if (ra !== rb) return ra ? 1 : -1;
@@ -88,7 +89,7 @@ export default function TicketsPanel() {
         if (pa !== pb) return pa - pb;
         return 0;
       });
-  }, [tickets, user]);
+  }, [tickets, user, soyAtiende]);
 
   const elegirImagen = async (e) => {
     const file = e.target.files?.[0];
@@ -174,13 +175,14 @@ export default function TicketsPanel() {
       {misTickets.length > 0 && (
         <div style={{ marginTop: 18 }}>
           <div className="k" style={{ fontSize: 11.5, textTransform: "uppercase", color: "var(--muted)", fontWeight: 600, marginBottom: 10 }}>
-            {soyAtiende ? "Tickets tuyos y dirigidos a ti" : "Tus tickets"} ({misTickets.length})
+            {soyAtiende ? "Todos los tickets" : "Tus tickets"} ({misTickets.length})
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {misTickets.map((t) => {
               const u = URG[t.urgencia] || URG.media;
               const resuelto = t.estado === "resuelto";
-              const puedoResponder = atiendeTickets(user?.nombre) && norm(t.para) === norm(user?.nombre);
+              // Cualquiera del equipo de soporte (Ana, Karla, Mario) puede responder cualquier ticket.
+              const puedoResponder = atiendeTickets(user?.nombre);
               const puedoBorrar = norm(t.autor) === norm(user?.nombre) || puedoResponder;
               const oc = ordenPorCrol[(t.crol || "").trim()];
               return (

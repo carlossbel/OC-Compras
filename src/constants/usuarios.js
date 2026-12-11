@@ -54,6 +54,8 @@ export const notasVisibles = (notas, nombre) => (notas || []).filter((n) => mism
 export const USUARIOS_DASHBOARD_GENERAL = ["carlos beltran", "ana garcia", "karla arriaga"];
 export const veDashboardGeneral = (nombre) => USUARIOS_DASHBOARD_GENERAL.includes(_norm(nombre));
 
-// Usuarios a los que se les pueden levantar tickets desde Ayuda.
+// Usuarios a los que se les pueden dirigir tickets (opciones del "Dirigido a").
 export const DESTINATARIOS_TICKET = ["Ana Garcia", "Mario Crisanto", "Karla Arriaga"];
-export const atiendeTickets = (nombre) => DESTINATARIOS_TICKET.some((d) => _norm(d) === _norm(nombre));
+// Equipo de soporte: ve TODOS los tickets y puede contestar cualquiera (incluye a Carlos).
+export const EQUIPO_SOPORTE = [...DESTINATARIOS_TICKET, "Carlos Beltran"];
+export const atiendeTickets = (nombre) => EQUIPO_SOPORTE.some((d) => _norm(d) === _norm(nombre));
